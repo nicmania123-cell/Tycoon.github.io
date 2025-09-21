@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Milk Tycoon</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap');
+        
+        :root {
+            --bg-color: #f7f3e9;
+            --main-color: #8c7657;
+            --accent-color: #a7c957;
+            --panel-bg: #fff;
+            --border-color: #e5e5e5;
+            --shadow-light: rgba(0, 0, 0, 0.1);
+            --shadow-dark: rgba(0, 0, 0, 0.2);
+            --button-hover: #7a664e;
+            --button-active: #665543;
+            --button-disabled: #ccc;
+        }
+
+        body {
+            font-family: 'Roboto', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--main-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            box-sizing: border-box;
+            background-image: url('https://placehold.co/1920x1080/f7f3e9/a7c957?text=Farm+Background');
+            background-size: cover;
+            background-position: center;
+        }
+
+        .game-container {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            max-width: 900px;
+            width: 100%;
+            padding: 30px;
+            background: var(--panel-bg);
+            border-radius: 20px;
+            box-shadow: 0 10px 25px var(--shadow-dark);
+            border: 2px solid var(--border-color);
+            backdrop-filter: blur(5px);
+            -webkit-backdrop-filter: blur(5px);
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            text-align: center;
+            color: var(--accent-color);
+            text-shadow: 2px 2px 4px var(--shadow-light);
+            margin-bottom: 20px;
+        }
+
+        .stats-panel {
+            display: flex;
+            justify-content: space-around;
+            flex-wrap: wrap;
+            gap: 15px;
+            padding: 15px;
+            background-color: #f0f0f0;
+            border-radius: 15px;
+            box-shadow: inset 0 2px 5px var(--shadow-light);
+        }
+
+        .stat-item {
+            font-size: 1.2rem;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .main-game-area {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+            padding: 20px;
+            background-color: #f0f0f0;
+            border-radius: 15px;
+            box-shadow: 0 4px 10px var(--shadow-light);
+            transition: transform 0.2s ease-in-out;
+        }
+        
+        .main-game-area:hover {
+            transform: scale(1.02);
+        }
+
+        .main-button {
+            padding: 15px 30px;
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: white;
+            background-color: var(--accent-color);
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            box-shadow: 0 5px 0 var(--button-hover);
+            transition: transform 0.1s, box-shadow 0.1s;
+        }
+
+        .main-button:active {
+            transform: translateY(5px);
+            box-shadow: 0 1px 0 var(--button-active);
+        }
+
+        .upgrades-panel {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            padding: 15px;
+            background-color: #f0f0f0;
+            border-radius: 15px;
+            box-shadow: 0 4px 10px var(--shadow-light);
+        }
+
+        .upgrade-card {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            background-color: var(--panel-bg);
+            padding: 15px;
+            border-radius: 10px;
+            box-shadow: 0 2px 5px var(--shadow-light);
+            transition: transform 0.2s ease-in-out;
+        }
+
+        .upgrade-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .upgrade-card h3 {
+            margin: 0 0 5px;
+            font-size: 1.2rem;
+            color: var(--accent-color);
+        }
+
+        .upgrade-card p {
+            margin: 0;
+            font-size: 0.9rem;
+            color: var(--main-color);
+        }
+
+        .buy-button {
+            margin-top: 10px;
+            padding: 10px 15px;
+            font-size: 1rem;
+            font-weight: bold;
+            color: white;
+            background-color: var(--main-color);
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            box-shadow: 0 3px 0 var(--button-hover);
+            transition: transform 0.1s, box-shadow 0.1s;
+        }
+
+        .buy-button:hover:not(:disabled) {
+            background-color: var(--button-hover);
+        }
+        
+        .buy-button:active:not(:disabled) {
+            transform: translateY(3px);
+            box-shadow: 1px 0 var(--button-active);
+        }
+        
+        .buy-button:disabled {
+            background-color: var(--button-disabled);
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
+        .message-box {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background-color: #333;
+            color: white;
+            padding: 15px 25px;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.5s ease, visibility 0.5s ease;
+        }
+
+        .message-box.show {
+            opacity: 1;
+            visibility: visible;
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="game-container">
+        <h1>🥛 Milk Tycoon</h1>
+        
+        <div class="stats-panel">
+            <div class="stat-item">
+                <span id="money">💰 $0</span>
+            </div>
+            <div class="stat-item">
+                <span id="milk">🥛 0 liters</span>
+            </div>
+            <div class="stat-item">
+                <span id="milk-per-sec">🐄 0 milk/sec</span>
+            </div>
+        </div>
+
+        <div class="main-game-area">
+            <button id="collect-button" class="main-button">
+                Collect Milk
+            </button>
+        </div>
+
+        <div class="upgrades-panel">
+            <!-- Upgrade cards will be dynamically added here -->
+        </div>
+    </div>
+
+    <div id="message-box" class="message-box"></div>
+
+    <script>
+        // Game state variables
+        let money = 20; // Starting money is now $20
+        let milk = 0;
+        let milkPerSecond = 0;
+        let milkPrice = 1; // price per liter
+        
+        // Upgrade data
+        const upgrades = {
+            cow: {
+                name: 'Buy a Cow',
+                type: 'progressive',
+                baseCost: 10,
+                cost: 10,
+                milkIncrease: 1,
+                count: 0,
+                description: 'Increases milk production by 1 liter/sec.'
+            },
+            pastureExpansion: {
+                name: 'Pasture Expansion',
+                type: 'onetime',
+                cost: 50,
+                milkIncrease: 5,
+                description: 'Gives your cows more room to graze, increasing milk production by 5 liters/sec.',
+                bought: false
+            },
+            automatedMilkers: {
+                name: 'Automated Milkers',
+                type: 'onetime',
+                cost: 250,
+                milkIncrease: 20,
+                description: 'State-of-the-art machines that significantly boost milk output by 20 liters/sec.',
+                bought: false
+            },
+            hydroponicGrass: {
+                name: 'Hydroponic Grass',
+                type: 'onetime',
+                cost: 1000,
+                milkIncrease: 50,
+                description: 'Grows nutrient-rich grass, increasing milk production by 50 liters/sec.',
+                bought: false
+            },
+            dairyRobot: {
+                name: 'Dairy Robot',
+                type: 'onetime',
+                cost: 5000,
+                milkIncrease: 200,
+                description: 'A robot that manages milking, boosting production by 200 liters/sec.',
+                bought: false
+            },
+            geneticResearch: {
+                name: 'Genetic Research',
+                type: 'onetime',
+                cost: 25000,
+                milkIncrease: 1000,
+                description: 'Boosts your entire herd\'s genetic potential, increasing production by 1000 liters/sec.',
+                bought: false
+            },
+            milkProcessingPlant: {
+                name: 'Milk Processing Plant',
+                type: 'onetime',
+                cost: 1000,
+                milkPriceMultiplier: 2,
+                description: 'Processes your milk into higher-quality products, doubling its value.',
+                bought: false
+            },
+            brandMarketing: {
+                name: 'Brand Marketing Campaign',
+                type: 'onetime',
+                cost: 5000,
+                milkPriceMultiplier: 5,
+                description: 'Makes your brand a household name, quintupling the value of your milk.',
+                bought: false
+            },
+            directSales: {
+                name: 'Direct-to-Consumer Sales',
+                type: 'onetime',
+                cost: 25000,
+                milkPriceMultiplier: 10,
+                description: 'Cuts out the middleman, increasing milk value by 10x.',
+                bought: false
+            },
+            organicCertification: {
+                name: 'Premium Organic Certification',
+                type: 'onetime',
+                cost: 100000,
+                milkPriceMultiplier: 25,
+                description: 'Certifies your milk as the highest quality, increasing its value by 25x.',
+                bought: false
+            }
+        };
+
+        // DOM elements
+        const moneyEl = document.getElementById('money');
+        const milkEl = document.getElementById('milk');
+        const milkPerSecEl = document.getElementById('milk-per-sec');
+        const collectButton = document.getElementById('collect-button');
+        const upgradesPanel = document.querySelector('.upgrades-panel');
+        const messageBox = document.getElementById('message-box');
+
+        // Function to show a temporary message
+        function showMessage(text) {
+            messageBox.textContent = text;
+            messageBox.classList.add('show');
+            setTimeout(() => {
+                messageBox.classList.remove('show');
+            }, 2000);
+        }
+
+        // Function to update the UI
+        function updateUI() {
+            moneyEl.textContent = `💰 $${money.toFixed(2)}`;
+            milkEl.textContent = `🥛 ${milk.toFixed(2)} liters`;
+            milkPerSecEl.textContent = `🐄 ${milkPerSecond.toFixed(2)} milk/sec`;
+        }
+
+        // Function to render upgrade cards
+        function renderUpgrades() {
+            upgradesPanel.innerHTML = '';
+            for (const key in upgrades) {
+                const upgrade = upgrades[key];
+                if (upgrade.type === 'progressive') {
+                    const upgradeCard = document.createElement('div');
+                    upgradeCard.className = 'upgrade-card';
+                    upgradeCard.innerHTML = `
+                        <h3>${upgrade.name} (${upgrade.count} owned)</h3>
+                        <p>${upgrade.description}</p>
+                        <p>Cost: $${upgrade.cost.toFixed(2)}</p>
+                        <button id="buy-${key}" class="buy-button">Buy</button>
+                    `;
+                    upgradesPanel.appendChild(upgradeCard);
+                    document.getElementById(`buy-${key}`).addEventListener('click', () => buyProgressiveUpgrade(key));
+                } else if (upgrade.type === 'onetime' && !upgrade.bought) {
+                    const upgradeCard = document.createElement('div');
+                    upgradeCard.className = 'upgrade-card';
+                    upgradeCard.innerHTML = `
+                        <h3>${upgrade.name}</h3>
+                        <p>${upgrade.description}</p>
+                        <p>Cost: $${upgrade.cost}</p>
+                        <button id="buy-${key}" class="buy-button">Buy</button>
+                    `;
+                    upgradesPanel.appendChild(upgradeCard);
+                    document.getElementById(`buy-${key}`).addEventListener('click', () => buyOneTimeUpgrade(key));
+                }
+            }
+            updateBuyButtons();
+        }
+
+        // Function to update button states
+        function updateBuyButtons() {
+            for (const key in upgrades) {
+                const upgrade = upgrades[key];
+                const buyButton = document.getElementById(`buy-${key}`);
+                if (buyButton) {
+                    buyButton.disabled = money < upgrade.cost;
+                }
+            }
+        }
+
+        // Handle one-time upgrade purchases
+        function buyOneTimeUpgrade(upgradeId) {
+            const upgrade = upgrades[upgradeId];
+            if (money >= upgrade.cost) {
+                money -= upgrade.cost;
+                if (upgrade.milkIncrease) {
+                    milkPerSecond += upgrade.milkIncrease;
+                    showMessage(`Bought a ${upgrade.name}!`);
+                }
+                if (upgrade.milkPriceMultiplier) {
+                    milkPrice *= upgrade.milkPriceMultiplier;
+                    showMessage(`Upgraded milk value! Milk now worth $${milkPrice.toFixed(2)} per liter.`);
+                }
+                upgrade.bought = true;
+                updateUI();
+                renderUpgrades();
+            } else {
+                showMessage(`Not enough money to buy ${upgrade.name}!`);
+            }
+        }
+
+        // Handle progressive upgrade purchases
+        function buyProgressiveUpgrade(upgradeId) {
+            const upgrade = upgrades[upgradeId];
+            if (money >= upgrade.cost) {
+                money -= upgrade.cost;
+                upgrade.count++;
+                milkPerSecond += upgrade.milkIncrease;
+                upgrade.cost = upgrade.baseCost * Math.pow(1.15, upgrade.count); // Increase cost by 15%
+                showMessage(`Bought another ${upgrade.name}! You now have ${upgrade.count} cows.`);
+                updateUI();
+                renderUpgrades();
+            } else {
+                showMessage(`Not enough money to buy another ${upgrade.name}!`);
+            }
+        }
+
+        // Initial setup and game loop
+        function initGame() {
+            updateUI();
+            renderUpgrades();
+            
+            // Automatic milk generation every second
+            setInterval(() => {
+                milk += milkPerSecond;
+                updateUI();
+                updateBuyButtons();
+            }, 1000);
+        }
+
+        // Button to collect/sell milk
+        collectButton.addEventListener('click', () => {
+            const milkSold = milk;
+            if (milkSold > 0) {
+                money += milkSold * milkPrice;
+                milk = 0;
+                showMessage(`Sold ${milkSold.toFixed(2)} liters of milk for $${(milkSold * milkPrice).toFixed(2)}`);
+                updateUI();
+                updateBuyButtons();
+            } else {
+                showMessage("No milk to sell!");
+            }
+        });
+
+        // Initialize the game when the page loads
+        document.addEventListener('DOMContentLoaded', initGame);
+
+    </script>
+</body>
+</html>
